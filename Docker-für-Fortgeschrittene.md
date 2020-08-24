@@ -377,7 +377,7 @@ Vor dem Starten sollte unter `/etc/hosts` noch
 127.0.0.1    boockstack.local
 ```
 
-eingetragen werden. Anschließend sind (optional) folgende Befehle auszuführen:
+eingetragen werden. Anschließend sind (optionale SSL Zertifikatserzeugung) folgende Befehle auszuführen:
 
 ```
 path/to/dockerfiles-develop/dev/host_certs

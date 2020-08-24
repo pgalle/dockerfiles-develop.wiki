@@ -318,3 +318,68 @@ services:
   - portainer
   - xhgui
   - mkcert%  
+
+Verwendung des Basis Stack bspw. mit folgender `docker-compose.yml`
+
+``` yaml
+version: "3"
+
+networks:
+  proxy:
+    external:
+      name: ${PROXY_NETWORK:-proxy}
+services:
+  bookstack:
+    image: linuxserver/bookstack
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - DB_HOST=bookstack_db
+      - DB_USER=bookstack
+      - DB_PASS=root
+      - DB_DATABASE=bookstackapp
+    volumes:
+      - ./data:/config   
+    networks:
+      - ${PROXY_NETWORK:-proxy}
+      - default
+    labels:
+      - traefik.port=80
+      - >-
+        traefik.frontend.rule=Host:
+        ${HOST:-bookstack.local},
+      - traefik.frontend.passHostHeader=true
+      - traefik.docker.network=${PROXY_NETWORK:-proxy}
+    ports:
+      - 6875:80
+    restart: unless-stopped
+    depends_on:
+      - bookstack_db
+
+  bookstack_db:
+    image: linuxserver/mariadb
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - MYSQL_ROOT_PASSWORD=root
+      - TZ=Europe/London
+      - MYSQL_DATABASE=bookstackapp
+      - MYSQL_USER=bookstack
+      - MYSQL_PASSWORD=root
+    volumes:
+      - ./data:/config
+    restart: unless-stopped
+```
+
+Vor dem Starten sollte unter `/etc/hosts` noch
+
+```
+127.0.0.1    boockstack.local
+```
+
+eingetragen werden. Anschließend sind (optional) folgende Befehle auszuführen:
+
+```
+path/to/dockerfiles-develop/dev/host_certs
+path/to/dockerfiles-develop/dev/nginx-reload-conf
+```
